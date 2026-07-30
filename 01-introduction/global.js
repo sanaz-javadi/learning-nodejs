@@ -1,1 +1,1 @@
-console.log(window);
+console.log(process.arch);
