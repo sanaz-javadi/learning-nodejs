@@ -15,3 +15,11 @@ export const findByEmailWithPassword = async (email) => {
 export const findById = async (id) => {
   return User.findById(id);
 };
+
+export const findAll = async () => {
+  return User.find().select("email role createdAt");
+};
+
+export const updateRole = async (id, role) => {
+  return User.findByIdAndUpdate(id, { role }, { new: true });
+};
