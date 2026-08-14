@@ -5,13 +5,25 @@ import {
   profile,
   getUsers,
   updateRole,
+  refreshToken,
+  logout,
 } from "../controllers/auth.controller.js";
-import { authenticate, isAdmin } from "../middleware/auth.middleware.js";
+import {
+  authenticate,
+  isAdmin,
+  validate,
+} from "../middleware/auth.middleware.js";
+import { registerSchema } from "../validation/auth.validation.js";
 
 const router = Router();
-router.post("/register", register);
+
+router.post("/register", validate(registerSchema), register);
 
 router.post("/login", login);
+
+router.post("/logout", logout);
+
+router.post("/refresh-token", refreshToken);
 
 router.get("/profile", authenticate, profile);
 

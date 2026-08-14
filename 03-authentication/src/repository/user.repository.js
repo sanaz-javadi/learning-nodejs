@@ -16,8 +16,19 @@ export const findById = async (id) => {
   return User.findById(id);
 };
 
-export const findAll = async () => {
-  return User.find().select("email role createdAt");
+export const findAll = async (page, limit) => {
+  const skip = (page - 1) * limit;
+
+  const [users, total] = await Promise.all([
+    User.find().skip(skip).limit(limit).select("email role createdAt"),
+
+    User.countDocuments(),
+  ]);
+
+  return {
+    users,
+    total,
+  };
 };
 
 export const updateRole = async (id, role) => {

@@ -1,3 +1,4 @@
+import { AppError } from "../utils/AppError.js";
 import { verifyToken } from "../utils/jwt.js";
 import * as userRepository from "../repository/user.repository.js";
 
@@ -5,39 +6,50 @@ export const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
-    return res.status(401).json({
-      message: "Authorization header is required",
-    });
+    return next(new AppError("Authorization header is required", 401));
+  }
+
+  if (!authHeader.startsWith("Bearer ")) {
+    return next(new AppError("Invalid authorization format", 401));
   }
 
   const token = authHeader.split(" ")[1];
 
   try {
     const decoded = verifyToken(token);
-    console.log("decoded:", decoded);
 
     const user = await userRepository.findById(decoded.userId);
-    console.log("user:", user);
 
     if (!user) {
-      return res.status(401).json({
-        message: "User not found",
-      });
+      return next(new AppError("User not found", 401));
     }
+
     req.user = user;
+
     next();
-  } catch {
-    return res.status(401).json({
-      message: "Invalid or expired token",
-    });
+  } catch (error) {
+    next(new AppError("Invalid or expired token", 401));
   }
 };
 
 export const isAdmin = (req, res, next) => {
   if (req.user.role !== "admin") {
-    return res.status(403).json({
-      message: "Access denied. Admins only.",
-    });
+    return next(new AppError("Access denied. Admins only.", 403));
   }
+
   next();
+};
+
+export const validate = (schema) => {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.body);
+
+    if (!result.success) {
+      return next(new AppError(result.error.issues[0].message, 400));
+    }
+
+    req.body = result.data;
+
+    next();
+  };
 };
